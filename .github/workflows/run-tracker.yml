@@ -1,0 +1,67 @@
+name: Seguimiento FilmAffinity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: filmaffinity-tracker
+  cancel-in-progress: false
+
+jobs:
+  run-tracker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Madrid
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcular fecha del informe
+        id: report_date
+        run: echo "value=$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Ejecutar seguimiento
+        run: python filmaffinity_tracker.py
+
+      - name: Guardar capturas e informes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots data/reports
+          if git diff --cached --quiet; then
+            echo "No hay cambios de datos que guardar."
+          else
+            git commit -m "Actualizar seguimiento FilmAffinity"
+            git push
+          fi
+
+      - name: Publicar resumen de la ejecución
+        run: |
+          report_date="${{ steps.report_date.outputs.value }}"
+          report="data/reports/cambios-${report_date}.html"
+          csv="data/reports/cambios-${report_date}.csv"
+          {
+            echo "## Seguimiento FilmAffinity completado"
+            echo
+            echo "Los datos se han guardado en el repositorio."
+            echo
+            echo "[Ver informe HTML](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/${report}) · [Ver CSV](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/${csv})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Facilitar la descarga de los informes
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-filmaffinity
+          path: |
+            data/reports/cambios-${{ steps.report_date.outputs.value }}.html
+            data/reports/cambios-${{ steps.report_date.outputs.value }}.csv
+          retention-days: 30
