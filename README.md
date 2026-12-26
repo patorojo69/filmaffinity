@@ -51,30 +51,32 @@ adicionales. Si FilmAffinity cambia el HTML, no devuelve todos los resultados
 o muestra una verificación anti-bots, el script informa del error y no guarda
 una captura incompleta; no intenta evadir esas verificaciones.
 
-## Ejecutarlo desde el móvil gratis
+## Ejecutarlo desde el móvil y publicar el informe
 
-El flujo de GitHub Actions permite ejecutar el seguimiento desde el móvil sin
-que el PC esté encendido:
+El workflow de GitHub Actions permite ejecutar el seguimiento desde el móvil
+sin que el PC esté encendido:
 
-1. Crea un repositorio **privado** en GitHub y sube el proyecto. Conserva la
-   carpeta `data`, especialmente `data/snapshots`, para mantener el historial.
-   No subas `venv` ni `__pycache__`; están excluidos por `.gitignore`.
-2. En GitHub, abre la pestaña **Actions** y selecciona **Seguimiento
-   FilmAffinity**. Si GitHub solicita habilitar Actions, acepta.
-3. Pulsa **Run workflow**. Cuando termine, abre esa ejecución para consultar
-   el resumen o descargar los informes desde **Artifacts**.
+1. Sube el proyecto a un repositorio de GitHub y conserva la carpeta `data`,
+   especialmente `data/snapshots`, para mantener el historial. No subas `venv`
+   ni `__pycache__`; están excluidos por `.gitignore`.
+2. En GitHub, abre **Actions** y selecciona **Seguimiento FilmAffinity**.
+3. Pulsa **Run workflow**. Cuando termine, el informe HTML más reciente se
+   publicará en [la web pública](https://patorojo69.github.io/filmaffinity/).
+   El CSV seguirá disponible en el resumen y los artifacts de esa ejecución.
 
-También se puede hacer desde el navegador del móvil iniciando sesión en GitHub.
-La primera vez hay que subir el proyecto a GitHub desde el PC; después, la
-ejecución y los informes se gestionan desde GitHub. Las capturas e informes se
-guardan en el repositorio privado para que cada ejecución compare con la
-anterior. El flujo usa la fecha de Madrid. Cualquier otra persona que lo vaya
-a ejecutar necesitará una cuenta de GitHub con acceso a ese repositorio.
+También se puede ejecutar desde el navegador del móvil iniciando sesión en
+GitHub. Las capturas e informes se guardan en el repositorio para que cada
+ejecución compare con la anterior; el flujo usa la fecha de Madrid. Cualquier
+otra persona que vaya a ejecutar el workflow necesitará acceso al repositorio.
+
+**Importante:** el repositorio y la web son públicos. Cualquiera puede ver el
+informe publicado y los archivos guardados en el repositorio, incluidas las
+capturas y los informes anteriores.
 
 GitHub Actions es gratuito dentro de los límites de la cuenta. FilmAffinity
 puede rechazar peticiones desde los servidores de GitHub o mostrar una
 verificación anti-bots; en ese caso la ejecución aparecerá como fallida y no
-se guardará una captura incompleta.
+se guardará una captura incompleta ni se publicará un informe nuevo.
 
 ## Nota sobre los HTML proporcionados
 
