@@ -1,0 +1,44 @@
+name: Publicar informe FilmAffinity guardado
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: filmaffinity-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar el informe más reciente
+        run: |
+          set -euo pipefail
+          latest_report="$(find data/reports -maxdepth 1 -type f -name 'cambios-*.html' -print | sort | tail -n 1)"
+          if [[ -z "$latest_report" ]]; then
+            echo "::error::No hay informes HTML en data/reports."
+            exit 1
+          fi
+          mkdir -p _site
+          cp "$latest_report" _site/index.html
+          echo "Se ha seleccionado el informe: \`$latest_report\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir archivos de GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
