@@ -5,6 +5,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: filmaffinity-tracker
@@ -16,6 +18,9 @@ jobs:
     timeout-minutes: 30
     env:
       TZ: Europe/Madrid
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Descargar el proyecto
         uses: actions/checkout@v4
@@ -65,3 +70,20 @@ jobs:
             data/reports/cambios-${{ steps.report_date.outputs.value }}.html
             data/reports/cambios-${{ steps.report_date.outputs.value }}.csv
           retention-days: 30
+
+      - name: Preparar la web pública
+        run: |
+          mkdir -p _site
+          cp "data/reports/cambios-${{ steps.report_date.outputs.value }}.html" _site/index.html
+
+      - name: Subir archivos de GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Añadir enlace público al resumen
+        run: echo "[Abrir informe público](${{ steps.deployment.outputs.page_url }})" >> "$GITHUB_STEP_SUMMARY"
